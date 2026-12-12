@@ -1,26 +1,26 @@
 const stage=document.getElementById('stage');
 const STORE='russian-auto-2027-v1';
-let memory={last:{},orders:{},scores:{}};try{const loaded=JSON.parse(localStorage.getItem(STORE)||'null');if(loaded&&loaded.last&&loaded.orders&&loaded.scores)memory=loaded}catch{}
+let memory={last:{},orders:{},scores:{},bags:{}};try{const loaded=JSON.parse(localStorage.getItem(STORE)||'null');if(loaded&&loaded.last&&loaded.orders&&loaded.scores)memory=loaded}catch{};memory.bags ||= {};
 const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(memory))}catch{}};
 let part='',id='',current=null,variant=0,order=[],chosen=new Set(),locked=false;
 const make=(tag,cls='',str='')=>{const e=document.createElement(tag);if(cls)e.className=cls;if(str)e.textContent=str;return e};
 function button(str,action,cls=''){const b=make('button',cls,str);b.type='button';b.addEventListener('click',action);return b}
 function focusTitle(el){el.tabIndex=-1;requestAnimationFrame(()=>el.focus({preventScroll:true}));window.scrollTo(0,0)}
 const shuffled=(length)=>{const a=Array.from({length},(_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function chooseNext(previous,length){if(length===1)return 0;const picks=Array.from({length},(_,i)=>i).filter(i=>i!==previous);return picks[Math.floor(Math.random()*picks.length)]}
+function chooseNext(key,length){let b=memory.bags[key];if(!Array.isArray(b)||!b.length||b.some(i=>!Number.isInteger(i)||i<0||i>=length)){b=shuffled(length);if(length>1&&b.at(-1)===memory.last[key])[b[length-1],b[length-2]]=[b[length-2],b[length-1]];memory.bags[key]=b}return b.pop()}
 const range=(p)=>Array.from({length:p==='А'?18:22},(_,i)=>p+(i+1));
 function home(){part='';id='';stage.replaceChildren();const hero=make('section','hero'),title=make('h1','','Разложи русский по полочкам');
-hero.append(make('p','eyebrow','Практика по номерам'),title,make('p','muted','Выбирай номер, проверяй себя и открывай новый пример. Внутри 80 авторских упражнений по формату РИКЗ 2027.'));
+hero.append(make('p','eyebrow','Практика по номерам'),title,make('p','muted','Выбирай номер, проверяй себя и открывай новый пример. Внутри 2 000 авторских упражнений по формату РИКЗ 2027: 50 на каждый номер.'));
 const menu=make('div','home-grid');for(const p of ['А','В']){const b=button('',()=>section(p),'homebtn');b.append(make('span','chip',p==='А'?'18 номеров':'22 номера'),make('strong','','Часть '+p),make('small','',p==='А'?'Выбор нескольких ответов':'Краткий ответ'));menu.append(b)}stage.append(hero,menu);focusTitle(title)}
 function section(p){part=p;id='';stage.replaceChildren();const nav=make('div','nav');nav.append(button('← На главную',home),button('Часть '+(p==='А'?'В':'А'),()=>section(p==='А'?'В':'А')));
 const pane=make('section','card'),title=make('h2','','Часть '+p);pane.append(title,make('p','muted',p==='А'?'Выбери номер. В каждом задании пять вариантов.':'Выбери номер. Ответ запиши словом, цифрами или сочетанием букв и цифр.'));
 const grid=make('div','grid');for(const q of range(p)){const b=button(q,()=>openQuestion(q),'num');if(memory.scores[q]?.correct)b.append(make('small','','✓'));grid.append(b)}pane.append(grid);stage.append(nav,pane);focusTitle(title)}
-function normalize(s,kind){const v=s.normalize('NFKC').toLowerCase().trim();if(kind==='digits')return v.replace(/[\s,;]+/g,'').split('').sort().join('');if(kind==='match')return v.replace(/[\s,;–—-]+/g,'').replace(/[abcr]/g,x=>({a:'а',b:'в',c:'с',r:'г'}[x]));return v.replace(/ё/g,'е').replace(/\s+/g,'')}
-function startNew(q){id=q;part=q[0];variant=chooseNext(memory.last[q],bank[q].length);current=bank[q][variant];memory.last[q]=variant;order=current.opts?shuffled(current.opts.length):[];const last=memory.orders[q];if(order.length&&order.join(',')===last){[order[0],order[1]]=[order[1],order[0]]}memory.orders[q]=order.join(',');save();chosen=new Set();locked=false}
+function normalize(s,kind){const v=s.normalize('NFKC').toLowerCase().trim();if(kind==='digits')return v.replace(/[\s,;]+/g,'').split('').sort().join('');if(kind==='match')return v.replace(/[\s,;–—-]+/g,'').replace(/[abcd]/g,x=>({a:'а',b:'б',c:'в',d:'г'}[x]));return v.replace(/ё/g,'е').replace(/\s+/g,'')}
+function startNew(q){id=q;part=q[0];variant=chooseNext(q,bank[q].length);current=bank[q][variant];memory.last[q]=variant;order=current.opts?shuffled(current.opts.length):[];const last=memory.orders[q];if(order.length&&order.join(',')===last){[order[0],order[1]]=[order[1],order[0]]}memory.orders[q]=order.join(',');save();chosen=new Set();locked=false}
 function openQuestion(q){startNew(q);render()}
 function render(){
  stage.replaceChildren();const nav=make('div','nav');nav.append(button('← К номерам',()=>section(part)),button('На главную',home));
- const pane=make('section','card');pane.append(make('p','eyebrow',id+' · пример '+(variant+1)+' из '+bank[id].length));
+ const pane=make('section','card');pane.append(make('p','eyebrow',id+' · в текущем круге '+(bank[id].length-memory.bags[id].length)+' / '+bank[id].length));
  const title=make('h2','',current.t);pane.append(title);
  if(current.passage){const details=make('details');details.open=true;details.append(make('summary','','Текст к заданию'),make('p','passage',current.passage));pane.append(details)}
  pane.append(make('p','prompt',current.p));
