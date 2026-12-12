@@ -1,0 +1,19 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141422">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Сборник 2023 · Русский на автомате</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="book-2023.css"><script type="module" src="book-2023.mjs"></script>
+</head><body><main class="shell">
+<nav class="nav"><a href="./">← К тренажёру</a></nav>
+<section class="hero"><p class="eyebrow">ЛИЧНАЯ КОПИЯ</p><h1>Сборник 2023</h1><p class="muted">ЦЭ и ЦТ: по пять вариантов в каждом сборнике. Все условия открываются на страницах твоего PDF, без переписывания.</p></section>
+<section class="card picker" id="picker"><label for="book"><strong>Выбрать PDF «ЦТ и ЦЭ 2023»</strong></label><input id="book" type="file" accept=".pdf,application/pdf"><p class="muted">PDF открывается на устройстве и не отправляется на сайт. После выбора файла можно сверяться с таблицей из сборника.</p><details><summary>Подключить автопроверку</summary><label for="answer-key-file">Выбрать файл с ключами из чата</label><input id="answer-key-file" type="file" accept=".json,application/json"><p class="muted">Ключи открываются только вместе с исходным PDF.</p></details></section>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="controls" hidden><div class="card arrange"><div id="types" class="nav"></div><div id="variants" class="nav"></div><p id="variant-info" class="muted"></p></div>
+<div class="arrange tabs"><button id="qtab" type="button" class="primary">Задания</button><button id="atab" type="button">Мои ответы</button></div>
+<section id="question-view" class="card">
+<div class="nav print-nav" aria-label="Страницы варианта"><button type="button" id="prev" aria-label="Предыдущая страница">←</button><span id="page-label"></span><button type="button" id="next" aria-label="Следующая страница">→</button><button type="button" id="zoom" aria-pressed="false">Увеличить</button></div>
+<div class="paper" id="paper"><canvas id="scan" aria-label="Страница исходного сборника"></canvas></div>
+<div class="actions"><button type="button" id="to-answers" class="primary">К ответам</button><button type="button" id="show-key">Таблица из сборника</button></div>
+</section>
+<section id="answer-view" class="card" hidden><p id="answer-instructions" class="muted"></p><form id="answer-form"><div id="inputs"></div><div class="actions"><button class="primary" type="submit">Проверить ответы</button><button type="button" id="back-to-scan">К заданиям</button></div></form><p id="results" role="status" aria-live="polite" tabindex="-1"></p></section>
+</section></main></body></html>

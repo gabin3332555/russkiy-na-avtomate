@@ -47,7 +47,7 @@ function archiveHome(){
  oldMode=true;id='';const nav=make('div','nav');nav.append(button('← На главную',home));
  const pane=make('section','card'),title=make('h2','','ЦЭ и ЦТ 2023');
  pane.append(make('p','eyebrow','Архивный формат'),title,make('p','muted','Один авторский вариант по формату присланного сборника. Это не копия официального экзамена.'));
- const bar=make('div','actions');bar.append(button('Начать с А1',()=>openQuestion('А1'),'primary'));pane.append(bar);
+ const bar=make('div','actions');bar.append(button('Начать авторский вариант',()=>openQuestion('А1'),'primary'));const original=make('a','', 'Открыть свой сборник (PDF)');original.href='book-2023.html';bar.append(original);pane.append(bar);
  for(const p of ['А','В']){pane.append(make('p','eyebrow','Часть '+p));const grid=make('div','grid');for(const q of range(p)){const b=button(q,()=>openQuestion(q),'num');if(memory.scores[dataKey(q)]?.correct)b.append(make('small','','✓'));grid.append(b)}pane.append(grid)}
  stage.replaceChildren(nav,pane);focusTitle(title);
 }
